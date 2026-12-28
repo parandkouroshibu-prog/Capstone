@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>IBU Capstone Catalogue</title>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #102e50;
+    --gold: #ffda8e;
+    --background: #f5f7fa;
+    --border: #dce4ec;
+    --text: #142d4b;
+    --muted: #52637a;
+    --green: #116459;
+    --light-green: #e2f4f0;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+header {
+    position: relative;
+    overflow: hidden;
+    background: var(--navy);
+    color: white;
+    padding: 32px 3% 55px;
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    position: relative;
+    z-index: 1;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: normal;
+    line-height: 1.2;
+    margin: 8px 0 0;
+    position: relative;
+    z-index: 1;
+}
+
+.art {
+    position: absolute;
+    top: -25px;
+    right: 2%;
+    width: 360px;
+    opacity: 0.45;
+}
+
+.container {
+    width: 100%;
+    padding: 0 3% 35px;
+}
+
+.search-panel {
+    position: relative;
+    margin-top: -30px;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 16px rgba(16, 46, 80, 0.09);
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box svg {
+    position: absolute;
+    left: 17px;
+    top: 17px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+input,
+select,
+button {
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    border: 1px solid #ccd6e0;
+    border-radius: 9px;
+    background: white;
+}
+
+input,
+select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+}
+
+input[type="search"] {
+    height: 56px;
+    padding-left: 50px;
+    font-size: 18px;
+    background: #f8fafc;
+}
+
+input:focus,
+select:focus,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #3184cf;
+    outline-offset: 2px;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+button {
+    padding: 11px 16px;
+    transition: background 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background: #edf6ff;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 14px;
+    margin-top: 16px;
+    align-items: end;
+}
+
+#extraFilters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+}
+
+.filters label {
+    font-size: 13px;
+    font-weight: bold;
+    min-width: 0;
+}
+
+.filters select {
+    display: block;
+    margin-top: 5px;
+    height: 46px;
+    text-overflow: ellipsis;
+    font-weight: normal;
+}
+
+#moreFilters {
+    height: 46px;
+    background: #eef6ff;
+    border-color: #cddfed;
+    color: #125995;
+    font-weight: bold;
+}
+
+#activeFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#activeFilters:not(:empty) {
+    margin-top: 16px;
+}
+
+.filter-chip {
+    border: none;
+    border-radius: 20px;
+    background: var(--light-green);
+    color: var(--green);
+    padding: 7px 13px;
+    font-size: 14px;
+}
+
+.filter-chip:hover {
+    background: #c9ebe5 !important;
+}
+
+.results-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+}
+
+#resultCount {
+    font-weight: bold;
+    font-size: 15px;
+}
+
+#clearFilters {
+    border: none;
+    background: transparent;
+    color: #125995;
+    text-decoration: underline;
+    padding: 5px;
+}
+
+.per-page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.per-page select {
+    width: auto;
+    padding: 8px 12px;
+}
+
+#results {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+#results:empty {
+    display: none;
+}
+
+.project {
+    display: block;
+    position: relative;
+    padding: 24px 60px 24px 24px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s;
+}
+
+.project + .project {
+    border-top: 1px solid var(--border);
+}
+
+.project:hover {
+    background: #f0f7ff;
+}
+
+.project::after {
+    content: "";
+    position: absolute;
+    right: 28px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid #17619a;
+    border-right: 2px solid #17619a;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.subject-tag {
+    display: inline-block;
+    background: var(--light-green);
+    color: var(--green);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.project-title {
+    display: block;
+    font-size: 19px;
+    font-weight: bold;
+    line-height: 1.4;
+    margin: 10px 0 7px;
+}
+
+.project-students,
+.project-supervisor {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.project-supervisor {
+    margin-top: 3px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0;
+}
+
+#pageNumber {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.empty-state {
+    background: white;
+    padding: 45px 20px;
+    border-radius: 12px;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* INDIVIDUAL PROJECT PAGE */
+
+#reader {
+    width: 100%;
+    padding: 0 3% 35px;
+}
+
+.reader-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px 0;
+    background: var(--background);
+}
+
+#backButton {
+    background: var(--navy);
+    color: white;
+    border: none;
+}
+
+#backButton:hover {
+    background: #204c78;
+}
+
+.text-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.text-controls button {
+    min-height: 42px;
+    padding: 9px 14px;
+}
+
+#paper {
+    background: white;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    padding: clamp(18px, 3vw, 48px);
+    width: 100%;
+}
+
+#paper h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    font-size: 1.8em;
+    line-height: 1.3;
+    margin: 15px 0;
+}
+
+#paper h3 {
+    font-size: 1.1em;
+    color: var(--navy);
+    margin: 22px 0 8px;
+}
+
+#paper p {
+    color: #304760;
+    white-space: pre-line;
+    line-height: 1.85;
+    margin: 0 0 15px;
+}
+
+.reader-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2.3fr) minmax(220px, 1fr);
+    gap: 35px;
+    margin-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.reader-sidebar {
+    border-left: 1px solid var(--border);
+    padding-left: 28px;
+    font-size: 0.95em;
+}
+
+.reader-sidebar h3:not(:first-child) {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+}
+
+#loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+}
+
+#errorMessage {
+    background: #fff1f1;
+    color: #9c2525;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 950px) {
+    .filters,
+    #extraFilters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    #moreFilters {
+        grid-column: 1 / -1;
+    }
+
+    .art {
+        opacity: 0.2;
+    }
+}
+
+@media (max-width: 700px) {
+    .reader-columns {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .reader-sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+    }
+
+    .search-panel {
+        padding: 14px;
+    }
+
+    .project {
+        padding: 18px 35px 18px 16px;
+    }
+
+    .project::after {
+        right: 15px;
+    }
+
+    .project-title {
+        font-size: 17px;
+    }
+
+    input[type="search"] {
+        font-size: 16px;
+    }
+
+    .filters select {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .results-bar {
+        gap: 8px;
+    }
+
+    .text-controls span {
+        display: none;
+    }
+
+    .text-controls button {
+        padding: 8px 10px;
+    }
+
+    #paper h2 {
+        font-size: 1.5em;
+    }
+}
+
+@media (max-width: 400px) {
+    .pagination button {
+        padding: 9px;
+        font-size: 13px;
+    }
+
+    .per-page {
+        font-size: 13px;
+    }
+
+    #resultCount {
+        font-size: 13px;
+    }
+
+    .reader-toolbar button {
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <svg class="art"
+         viewBox="0 0 360 200"
+         fill="none"
+         stroke="#87c4ed"
+         aria-hidden="true">
+
+        <defs>
+            <path id="book"
+                  d="M5 8Q110 -10 180 95Q250 -10 355 8"/>
+        </defs>
+
+        <g id="pages">
+            <use href="#book"/>
+            <use href="#book" y="7"/>
+            <use href="#book" y="14"/>
+            <use href="#book" y="21"/>
+        </g>
+
+        <use href="#pages" y="28"/>
+        <use href="#pages" y="56"/>
+        <use href="#pages" y="84"/>
+
+        <use href="#book"
+             y="112"
+             stroke="#ffcd75"
+             stroke-width="3"/>
+
+    </svg>
+
+    <div class="brand">IBU / RESEARCH LIBRARY</div>
+
+    <h1>Capstone Catalogue</h1>
+
+</header>
+
+<!-- MAIN CATALOGUE -->
+
+<div id="catalogue" class="container">
+
+    <div class="search-panel">
+
+        <div class="search-box">
+
+            <svg width="22"
+                 height="22"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 aria-hidden="true">
+
+                <circle cx="10" cy="10" r="7"/>
+                <path d="M15 15L22 22"/>
+
+            </svg>
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search projects, people, topics or keywords..."
+                aria-label="Search catalogue"
+                disabled
+            >
+
+        </div>
+
+        <div class="filters">
+
+            <label>
+                Semester
+                <select id="semesterFilter" disabled></select>
+            </label>
+
+            <label>
+                Subject
+                <select id="subjectFilter" disabled></select>
+            </label>
+
+            <label>
+                Instructor
+                <select id="instructorFilter" disabled></select>
+            </label>
+
+            <label>
+                Keyword
+                <select id="keywordFilter" disabled></select>
+            </label>
+
+            <button id="moreFilters"
+                    aria-expanded="false"
+                    aria-controls="extraFilters">
+                More filters ＋
+            </button>
+
+        </div>
+
+        <div id="extraFilters" class="filters" hidden>
+
+            <label>
+                Student
+                <select id="studentFilter" disabled></select>
+            </label>
+
+            <label>
+                Submission type
+                <select id="submissionFilter" disabled></select>
+            </label>
+
+            <label>
+                Search within
+
+                <select id="searchScope" disabled>
+                    <option value="all">All fields</option>
+                    <option value="title">Project title</option>
+                    <option value="students">Student name</option>
+                    <option value="instructor">Instructor name</option>
+                    <option value="keywords">Keywords</option>
+                    <option value="topic">Research topic</option>
+                    <option value="abstract">Abstract</option>
+                    <option value="summary">Executive summary</option>
+                    <option value="semester">Semester</option>
+                    <option value="subject">Subject area</option>
+                </select>
+            </label>
+
+            <label>
+                Match
+
+                <select id="matchType" disabled>
+                    <option value="all">All words</option>
+                    <option value="any">Any word</option>
+                    <option value="exact">Exact phrase</option>
+                </select>
+            </label>
+
+        </div>
+
+        <div id="activeFilters"></div>
+
+    </div>
+
+    <div id="loading">
+        Loading research catalogue...
+    </div>
+
+    <div id="errorMessage" role="alert" hidden></div>
+
+    <div class="results-bar" id="resultsBar" hidden>
+
+        <span id="resultCount" role="status"></span>
+
+        <button id="clearFilters" hidden>
+            Clear all
+        </button>
+
+        <label class="per-page">
+
+            Per page
+
+            <select id="perPage">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="500">500</option>
+            </select>
+
+        </label>
+
+    </div>
+
+    <main id="results"></main>
+
+    <div id="emptyState" class="empty-state" hidden>
+
+        <h3>No matching projects found</h3>
+
+        <p>Try a different search or remove some filters.</p>
+
+        <button id="resetSearch">Clear search</button>
+
+    </div>
+
+    <nav id="pagination"
+         class="pagination"
+         aria-label="Results pages"
+         hidden>
+
+        <button id="previousPage">← Previous</button>
+
+        <span id="pageNumber"></span>
+
+        <button id="nextPage">Next →</button>
+
+    </nav>
+
+</div>
+
+<!-- INDIVIDUAL PROJECT PAGE -->
+
+<section id="reader" hidden>
+
+    <div class="reader-toolbar">
+
+        <button id="backButton">
+            ← Back to results
+        </button>
+
+        <div class="text-controls">
+
+            <span>Text size</span>
+
+            <button id="decreaseText"
+                    aria-label="Decrease text size">
+                A−
+            </button>
+
+            <button id="resetText"
+                    title="Reset text size">
+                100%
+            </button>
+
+            <button id="increaseText"
+                    aria-label="Increase text size">
+                A+
+            </button>
+
+        </div>
+
+    </div>
+
+    <article id="paper" tabindex="-1"></article>
+
+</section>
+
+<script>
+
+/* ==========================================
+   EXCEL FILE CONFIGURATION
+   ========================================== */
+
+const EXCEL_FILE =
+    "IBU_Capstone_Summer_and_Fall_2026_Enriched (1).xlsx";
+
+/* ==========================================
+   GLOBAL VARIABLES
+   ========================================== */
+
+const $ = id => document.getElementById(id);
+
+let projects = [];
+let filteredProjects = [];
+let currentPage = 1;
+let savedScrollPosition = 0;
+let lastProjectLink = null;
+let textSize = 100;
+
+const activeFilters = {};
+
+const filterDefinitions = {
+
+    semesterFilter: {
+        label: "Semester",
+        placeholder: "All semesters",
+        getValues: p => [p.semester]
+    },
+
+    subjectFilter: {
+        label: "Subject",
+        placeholder: "All subjects",
+        getValues: p => [p.subject]
+    },
+
+    instructorFilter: {
+        label: "Instructor",
+        placeholder: "All instructors",
+        getValues: p => p.instructor.split(/[;\n]/)
+    },
+
+    keywordFilter: {
+        label: "Keyword",
+        placeholder: "All keywords",
+        getValues: p => p.keywordList
+    },
+
+    studentFilter: {
+        label: "Student",
+        placeholder: "All students",
+        getValues: p => p.studentList
+    },
+
+    submissionFilter: {
+        label: "Submission",
+        placeholder: "All types",
+        getValues: p => [p.submission]
+    }
+
+};
+
+/* ==========================================
+   HELPER FUNCTIONS
+   ========================================== */
+
+function clean(value) {
+    return String(value ?? "").trim();
+}
+
+function normalize(value) {
+    return clean(value)
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "")
+        .toLowerCase();
+}
+
+function normalizeHeader(value) {
+    return normalize(value)
+        .replace(/[^a-z0-9]/g, "");
+}
+
+function createElement(tag, text, className = "") {
+
+    const element = document.createElement(tag);
+
+    element.textContent = text;
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+function uniqueValues(values) {
+
+    return [...new Set(
+        values.map(clean).filter(Boolean)
+    )];
+
+}
+
+function splitKeywords(value) {
+
+    return clean(value)
+        .split(/[,;\n•]/)
+        .map(clean)
+        .filter(Boolean);
+
+}
+
+/* ==========================================
+   EXCEL COLUMN MAPPING
+   ========================================== */
+
+const columnAliases = {
+
+    "Project title": [
+        "Title",
+        "Project name",
+        "Capstone title",
+        "Research title"
+    ],
+
+    "Semester": [
+        "Term",
+        "Academic term"
+    ],
+
+    "Instructor / Supervisor": [
+        "Instructor",
+        "Supervisor",
+        "Instructor name",
+        "Supervisor name"
+    ],
+
+    "Subject area": [
+        "Subject",
+        "Discipline"
+    ],
+
+    "Research topic": [
+        "Topic"
+    ],
+
+    "Author keywords": [
+        "Keywords",
+        "Student keywords"
+    ],
+
+    "AI-suggested keywords": [
+        "AI keywords",
+        "Suggested keywords"
+    ],
+
+    "Abstract": [
+        "Project abstract"
+    ],
+
+    "Executive summary": [
+        "Summary"
+    ],
+
+    "Submission": [
+        "Submission type"
+    ]
+
+};
+
+function readWorksheet(workbook, sheetName, requiredColumns) {
+
+    const actualName = workbook.SheetNames.find(
+        name => normalize(name) === normalize(sheetName)
+    );
+
+    if (!actualName) {
+        throw new Error(
+            "Missing worksheet: " + sheetName
+        );
+    }
+
+    const worksheet = workbook.Sheets[actualName];
+
+    const data = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        defval: "",
+        raw: false
+    });
+
+    const aliases = {
+
+        ...columnAliases,
+
+        [sheetName === "Students"
+            ? "Student name"
+            : "Student names"]: [
+
+            "Student",
+            "Students",
+            "Student names",
+            "Student name",
+            "Authors"
+        ],
+
+        [sheetName === "Students"
+            ? "Record"
+            : "Records"]: [
+
+            "Record",
+            "Records",
+            "Record ID",
+            "Record number",
+            "Record code"
+        ]
+
+    };
+
+    const mapping = new Map();
+
+    for (const [name, alternatives] of Object.entries(aliases)) {
+
+        for (const label of [name, ...alternatives]) {
+
+            mapping.set(
+                normalizeHeader(label),
+                name
+            );
+
+        }
+
+    }
+
+    function resolveHeaders(row) {
+
+        return row.map(value =>
+
+            mapping.get(normalizeHeader(value))
+            || clean(value)
+
+        );
+
+    }
+
+    const headerIndex = data.findIndex(row => {
+
+        const headers = resolveHeaders(row);
+
+        return requiredColumns.every(
+            column => headers.includes(column)
+        );
+
+    });
+
+    if (headerIndex === -1) {
+
+        throw new Error(
+            "Could not identify the column headings in "
+            + sheetName
+            + ". Expected: "
+            + requiredColumns.join(", ")
+        );
+
+    }
+
+    const headers = resolveHeaders(data[headerIndex]);
+
+    return data.slice(headerIndex + 1).map(row => {
+
+        const result = {};
+
+        headers.forEach((header, index) => {
+
+            if (header) {
+                result[header] = clean(row[index]);
+            }
+
+        });
+
+        return result;
+
+    });
+
+}
+
+/* ==========================================
+   EXTRACT EXCEL DATA
+   ========================================== */
+
+function extractProjects(workbook) {
+
+    const catalogueRows = readWorksheet(
+        workbook,
+        "Catalogue",
+        ["Project title", "Semester", "Records"]
+    );
+
+    const studentRows = readWorksheet(
+        workbook,
+        "Students",
+        ["Record", "Student name"]
+    );
+
+    const studentMap = new Map();
+
+    studentRows.forEach(row => {
+
+        const code = clean(row["Record"]);
+
+        if (!code) return;
+
+        if (!studentMap.has(code)) {
+            studentMap.set(code, []);
+        }
+
+        studentMap.get(code).push(row);
+
+    });
+
+    const extractedProjects = [];
+
+    const usedIDs = new Set();
+
+    catalogueRows.forEach((row, index) => {
+
+        if (!row["Project title"]) return;
+
+        const recordCodes = clean(row["Records"])
+            .split(/[,;\n]/)
+            .map(clean)
+            .filter(Boolean);
+
+        const relatedStudents = recordCodes.flatMap(
+            code => studentMap.get(code) || []
+        );
+
+        function collect(column) {
+
+            return uniqueValues(
+                relatedStudents.map(student => student[column])
+            ).join("\n\n");
+
+        }
+
+        const studentNames = uniqueValues(
+
+            relatedStudents.map(
+                student => student["Student name"]
+            )
+
+        );
+
+        const authorKeywords = collect("Author keywords");
+
+        const aiKeywords = collect("AI-suggested keywords");
+
+        const combinedKeywords = uniqueValues([
+
+            ...splitKeywords(authorKeywords),
+            ...splitKeywords(aiKeywords)
+
+        ]);
+
+        const projectID = encodeURIComponent(
+            recordCodes[0] || "project-" + index
+        );
+
+        if (usedIDs.has(projectID)) {
+
+            throw new Error(
+                "Duplicate project identifier: "
+                + projectID
+            );
+
+        }
+
+        usedIDs.add(projectID);
+
+        const project = {
+
+            id: projectID,
+
+            title: clean(row["Project title"]),
+
+            semester: clean(row["Semester"]),
+
+            subject: clean(row["Subject area"]),
+
+            instructor:
+                clean(row["Instructor / Supervisor"])
+                || collect("Instructor / Supervisor"),
+
+            students:
+                clean(row["Student names"])
+                || studentNames.join(", "),
+
+            studentList:
+                studentNames.length
+                    ? studentNames
+                    : clean(row["Student names"])
+                        .split(/,?\n/)
+                        .map(clean)
+                        .filter(Boolean),
+
+            topic: clean(row["Research topic"]),
+
+            submission: clean(row["Submission"]),
+
+            abstract: collect("Abstract"),
+
+            summary: collect("Executive summary"),
+
+            authorKeywords: authorKeywords,
+
+            aiKeywords: aiKeywords,
+
+            keywordList: combinedKeywords,
+
+            keywords: combinedKeywords.join(", ")
+
+        };
+
+        project.all = [
+
+            project.title,
+            project.semester,
+            project.subject,
+            project.instructor,
+            project.students,
+            project.topic,
+            project.submission,
+            project.abstract,
+            project.summary,
+            project.keywords
+
+        ].join(" ");
+
+        project.filterValues = {};
+
+        extractedProjects.push(project);
+
+    });
+
+    return extractedProjects;
+
+}
+
+/* ==========================================
+   LOAD EXCEL FROM GITHUB PAGES
+   ========================================== */
+
+async function loadExcel() {
+
+    try {
+
+        $("loading").hidden = false;
+
+        $("errorMessage").hidden = true;
+
+        if (!window.XLSX) {
+
+            throw new Error(
+                "The Excel reader could not be loaded. "
+                + "Check your internet connection."
+            );
+
+        }
+
+        const fileURL = new URL(
+            EXCEL_FILE,
+            document.baseURI
+        );
+
+        fileURL.searchParams.set(
+            "v",
+            Date.now().toString()
+        );
+
+        const response = await fetch(fileURL, {
+
+            cache: "no-store"
+
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Excel file could not be found. "
+                + "Make sure the following file is beside index.html: "
+                + EXCEL_FILE
+            );
+
+        }
+
+        const buffer = await response.arrayBuffer();
+
+        const workbook = XLSX.read(buffer, {
+
+            type: "array"
+
+        });
+
+        projects = extractProjects(workbook);
+
+        if (!projects.length) {
+
+            throw new Error(
+                "No projects were found in the Excel workbook."
+            );
+
+        }
+
+        buildFilters();
+
+        document.querySelectorAll(
+            ".search-panel input, .search-panel select"
+        ).forEach(control => {
+
+            control.disabled = false;
+
+        });
+
+        $("loading").hidden = true;
+
+        $("resultsBar").hidden = false;
+
+        updateSearch();
+
+        handleRoute();
+
+    } catch (error) {
+
+        console.error(error);
+
+        $("loading").hidden = true;
+
+        $("errorMessage").hidden = false;
+
+        $("errorMessage").textContent =
+            "Unable to load the catalogue. " + error.message;
+
+    }
+
+}
+
+/* ==========================================
+   DYNAMIC DROPDOWN FILTERS
+   ========================================== */
+
+function buildFilters() {
+
+    const collator = new Intl.Collator("en", {
+
+        numeric: true,
+        sensitivity: "base"
+
+    });
+
+    for (const [id, definition] of
+        Object.entries(filterDefinitions)) {
+
+        const select = $(id);
+
+        const options = new Map();
+
+        activeFilters[id] = new Set();
+
+        projects.forEach(project => {
+
+            project.filterValues[id] = new Set();
+
+            const values = definition.getValues(project);
+
+            values.forEach(value => {
+
+                const label = clean(value)
+                    .replace(/\s+/g, " ");
+
+                const key = label.toLowerCase();
+
+                if (
+                    !key ||
+                    key === "not stated" ||
+                    key === "n/a"
+                ) {
+                    return;
+                }
+
+                project.filterValues[id].add(key);
+
+                if (!options.has(key)) {
+                    options.set(key, label);
+                }
+
+            });
+
+        });
+
+        select.replaceChildren();
+
+        select.add(
+            new Option(definition.placeholder, "")
+        );
+
+        const sortedOptions = [...options.entries()]
+            .sort((a, b) => collator.compare(a[1], b[1]));
+
+        const fragment = document.createDocumentFragment();
+
+        sortedOptions.forEach(([key, label]) => {
+
+            fragment.appendChild(
+                new Option(label, key)
+            );
+
+        });
+
+        select.appendChild(fragment);
+
+        select.addEventListener("change", () => {
+
+            if (select.value) {
+
+                activeFilters[id].add(select.value);
+
+            } else {
+
+                activeFilters[id].clear();
+
+            }
+
+            select.value = "";
+
+            updateFilterDisplay();
+
+            updateSearch();
+
+        });
+
+    }
+
+}
+
+/* ==========================================
+   ACTIVE FILTER TAGS
+   ========================================== */
+
+function addFilterChip(label, removeFunction) {
+
+    const chip = createElement(
+        "button",
+        label + "  ×",
+        "filter-chip"
+    );
+
+    chip.setAttribute(
+        "aria-label",
+        "Remove " + label
+    );
+
+    chip.addEventListener("click", () => {
+
+        removeFunction();
+
+        updateFilterDisplay();
+
+        updateSearch();
+
+    });
+
+    $("activeFilters").appendChild(chip);
+
+}
+
+function updateFilterDisplay() {
+
+    $("activeFilters").replaceChildren();
+
+    for (const [id, definition] of
+        Object.entries(filterDefinitions)) {
+
+        const select = $(id);
+
+        const selected = activeFilters[id];
+
+        const previousCount = select.querySelector(
+            "[data-count]"
+        );
+
+        if (previousCount) {
+            previousCount.remove();
+        }
+
+        Array.from(select.options).forEach(option => {
+
+            if (!option.value) return;
+
+            option.disabled = selected.has(option.value);
+
+            if (option.disabled) {
+
+                addFilterChip(
+
+                    definition.label + " · " + option.text,
+
+                    () => selected.delete(option.value)
+
+                );
+
+            }
+
+        });
+
+        if (selected.size > 0) {
+
+            const countOption = new Option(
+
+                selected.size + " selected · Add more",
+
+                ""
+
+            );
+
+            countOption.disabled = true;
+
+            countOption.dataset.count = "true";
+
+            select.prepend(countOption);
+
+        }
+
+        select.selectedIndex = 0;
+
+    }
+
+    if ($("searchScope").value !== "all") {
+
+        addFilterChip(
+
+            "Search within · "
+            + $("searchScope").selectedOptions[0].text,
+
+            () => $("searchScope").value = "all"
+
+        );
+
+    }
+
+    if ($("matchType").value !== "all") {
+
+        addFilterChip(
+
+            "Match · "
+            + $("matchType").selectedOptions[0].text,
+
+            () => $("matchType").value = "all"
+
+        );
+
+    }
+
+}
+
+/* ==========================================
+   SEARCH ENGINE
+   ========================================== */
+
+function matchesSearch(project, searchText) {
+
+    if (!searchText) return true;
+
+    const scope = $("searchScope").value;
+
+    const matchType = $("matchType").value;
+
+    const searchableText = normalize(
+
+        scope === "all"
+            ? project.all
+            : project[scope]
+
+    );
+
+    const words = searchText.match(
+        /[\p{L}\p{N}]+/gu
+    ) || [];
+
+    if (!words.length) return true;
+
+    const tokens = new Set(
+
+        searchableText.match(
+            /[\p{L}\p{N}]+/gu
+        ) || []
+
+    );
+
+    function containsWord(word) {
+
+        if (word.length <= 2) {
+            return tokens.has(word);
+        }
+
+        return searchableText.includes(word);
+
+    }
+
+    if (matchType === "exact") {
+
+        const formattedText = " " + searchableText
+            .replace(/[^\p{L}\p{N}]+/gu, " ")
+            .trim() + " ";
+
+        const formattedQuery =
+            " " + words.join(" ") + " ";
+
+        return formattedText.includes(formattedQuery);
+
+    }
+
+    if (matchType === "any") {
+
+        return words.some(containsWord);
+
+    }
+
+    return words.every(containsWord);
+
+}
+
+function updateSearch() {
+
+    if (!projects.length) return;
+
+    const searchText = normalize(
+        $("searchInput").value
+    );
+
+    filteredProjects = projects.filter(project => {
+
+        const passesFilters = Object.entries(
+            activeFilters
+        ).every(([id, selected]) => {
+
+            if (!selected.size) return true;
+
+            return [...selected].some(value =>
+
+                project.filterValues[id].has(value)
+
+            );
+
+        });
+
+        return passesFilters &&
+            matchesSearch(project, searchText);
+
+    });
+
+    currentPage = 1;
+
+    const hasFilters = Object.values(activeFilters)
+        .some(set => set.size > 0);
+
+    $("clearFilters").hidden = !(
+
+        searchText ||
+        hasFilters ||
+        $("searchScope").value !== "all" ||
+        $("matchType").value !== "all"
+
+    );
+
+    displayResults();
+
+}
+
+/* ==========================================
+   DISPLAY PROJECT RESULTS
+   ========================================== */
+
+function displayResults() {
+
+    const results = $("results");
+
+    results.replaceChildren();
+
+    const pageSize = Number($("perPage").value);
+
+    const total = filteredProjects.length;
+
+    const totalPages = Math.ceil(total / pageSize);
+
+    currentPage = Math.max(
+        1,
+        Math.min(currentPage, totalPages || 1)
+    );
+
+    const start = (currentPage - 1) * pageSize;
+
+    const end = Math.min(start + pageSize, total);
+
+    $("emptyState").hidden = total !== 0;
+
+    if (total === 0) {
+
+        $("resultCount").textContent =
+            "0 projects";
+
+    } else if (total > pageSize) {
+
+        $("resultCount").textContent =
+            (start + 1)
+            + "–"
+            + end
+            + " of "
+            + total
+            + " projects";
+
+    } else {
+
+        $("resultCount").textContent =
+            total + (total === 1 ? " project" : " projects");
+
+    }
+
+    const visibleProjects = filteredProjects.slice(
+        start,
+        end
+    );
+
+    const fragment = document.createDocumentFragment();
+
+    visibleProjects.forEach(project => {
+
+        const card = document.createElement("a");
+
+        card.className = "project";
+
+        card.href = "#project/" + project.id;
+
+        card.addEventListener("click", event => {
+
+            if (
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey &&
+                !event.altKey
+            ) {
+
+                savedScrollPosition = window.scrollY;
+
+                lastProjectLink = card;
+
+            }
+
+        });
+
+        const metadata = createElement(
+            "div",
+            "",
+            "metadata"
+        );
+
+        if (project.subject) {
+
+            metadata.appendChild(
+
+                createElement(
+                    "span",
+                    project.subject,
+                    "subject-tag"
+                )
+
+            );
+
+        }
+
+        if (project.semester) {
+
+            metadata.appendChild(
+
+                createElement(
+                    "span",
+                    project.semester
+                )
+
+            );
+
+        }
+
+        card.appendChild(metadata);
+
+        card.appendChild(
+
+            createElement(
+                "span",
+                project.title,
+                "project-title"
+            )
+
+        );
+
+        if (project.students) {
+
+            card.appendChild(
+
+                createElement(
+
+                    "span",
+
+                    project.students.replace(
+                        /,?\s*\n/g,
+                        ", "
+                    ),
+
+                    "project-students"
+
+                )
+
+            );
+
+        }
+
+        if (project.instructor) {
+
+            card.appendChild(
+
+                createElement(
+
+                    "span",
+
+                    "Supervisor · " + project.instructor,
+
+                    "project-supervisor"
+
+                )
+
+            );
+
+        }
+
+        fragment.appendChild(card);
+
+    });
+
+    results.appendChild(fragment);
+
+    $("pagination").hidden = totalPages <= 1;
+
+    $("previousPage").disabled = currentPage <= 1;
+
+    $("nextPage").disabled = currentPage >= totalPages;
+
+    $("pageNumber").textContent =
+        "Page " + currentPage + " of " + totalPages;
+
+}
+
+/* ==========================================
+   CLEAR ALL FILTERS
+   ========================================== */
+
+function clearAllFilters() {
+
+    $("searchInput").value = "";
+
+    $("searchScope").value = "all";
+
+    $("matchType").value = "all";
+
+    Object.values(activeFilters).forEach(set => {
+
+        set.clear();
+
+    });
+
+    updateFilterDisplay();
+
+    updateSearch();
+
+    $("searchInput").focus();
+
+}
+
+/* ==========================================
+   INDIVIDUAL PROJECT READING PAGE
+   ========================================== */
+
+function addSection(container, heading, content) {
+
+    if (!clean(content)) return;
+
+    container.appendChild(
+        createElement("h3", heading)
+    );
+
+    container.appendChild(
+        createElement("p", content)
+    );
+
+}
+
+function showProject(project) {
+
+    $("catalogue").hidden = true;
+
+    $("reader").hidden = false;
+
+    const paper = $("paper");
+
+    paper.replaceChildren();
+
+    document.title = project.title + " | IBU";
+
+    if (project.subject) {
+
+        paper.appendChild(
+
+            createElement(
+                "span",
+                project.subject,
+                "subject-tag"
+            )
+
+        );
+
+    }
+
+    paper.appendChild(
+        createElement("h2", project.title)
+    );
+
+    if (project.students) {
+
+        paper.appendChild(
+
+            createElement(
+                "p",
+                project.students
+            )
+
+        );
+
+    }
+
+    const columns = createElement(
+        "div",
+        "",
+        "reader-columns"
+    );
+
+    const reading = createElement(
+        "div",
+        "",
+        "reader-content"
+    );
+
+    const sidebar = createElement(
+        "aside",
+        "",
+        "reader-sidebar"
+    );
+
+    addSection(
+        reading,
+        "Abstract",
+        project.abstract
+    );
+
+    addSection(
+        reading,
+        "Executive Summary",
+        project.summary
+    );
+
+    if (!project.abstract && !project.summary) {
+
+        reading.appendChild(
+
+            createElement(
+                "p",
+                "An abstract is currently unavailable for this project."
+            )
+
+        );
+
+    }
+
+    addSection(
+        sidebar,
+        "Instructor / Supervisor",
+        project.instructor
+    );
+
+    addSection(
+        sidebar,
+        "Semester",
+        project.semester
+    );
+
+    addSection(
+        sidebar,
+        "Research Topic",
+        project.topic
+    );
+
+    addSection(
+        sidebar,
+        "Author Keywords",
+        project.authorKeywords
+    );
+
+    addSection(
+        sidebar,
+        "AI-Suggested Keywords",
+        project.aiKeywords
+    );
+
+    addSection(
+        sidebar,
+        "Submission Type",
+        project.submission
+    );
+
+    columns.appendChild(reading);
+
+    columns.appendChild(sidebar);
+
+    paper.appendChild(columns);
+
+    applyTextSize();
+
+    window.scrollTo(0, 0);
+
+    paper.focus({
+        preventScroll: true
+    });
+
+}
+
+/* ==========================================
+   PAGE NAVIGATION
+   ========================================== */
+
+if ("scrollRestoration" in history) {
+
+    history.scrollRestoration = "manual";
+
+}
+
+function handleRoute() {
+
+    if (!projects.length) return;
+
+    const hash = window.location.hash;
+
+    if (hash.startsWith("#project/")) {
+
+        const id = hash.substring("#project/".length);
+
+        const project = projects.find(
+            item => item.id === id
+        );
+
+        if (project) {
+
+            showProject(project);
+
+            return;
+
+        }
+
+    }
+
+    $("reader").hidden = true;
+
+    $("catalogue").hidden = false;
+
+    document.title = "IBU Capstone Catalogue";
+
+    if (lastProjectLink && lastProjectLink.isConnected) {
+
+        lastProjectLink.focus({
+            preventScroll: true
+        });
+
+    }
+
+    window.scrollTo(0, savedScrollPosition);
+
+}
+
+window.addEventListener(
+    "hashchange",
+    handleRoute
+);
+
+$("backButton").addEventListener("click", () => {
+
+    if (lastProjectLink) {
+
+        history.back();
+
+    } else {
+
+        history.replaceState(
+
+            null,
+            "",
+            window.location.pathname
+            + window.location.search
+
+        );
+
+        handleRoute();
+
+    }
+
+});
+
+/* ==========================================
+   ADJUSTABLE TEXT SIZE
+   ========================================== */
+
+try {
+
+    textSize = Number(
+        localStorage.getItem("ibuTextSize")
+    ) || 100;
+
+} catch (error) {
+
+    textSize = 100;
+
+}
+
+function applyTextSize() {
+
+    textSize = Math.max(
+        80,
+        Math.min(160, textSize)
+    );
+
+    $("paper").style.fontSize = textSize + "%";
+
+    $("resetText").textContent = textSize + "%";
+
+    $("decreaseText").disabled = textSize <= 80;
+
+    $("increaseText").disabled = textSize >= 160;
+
+    try {
+
+        localStorage.setItem(
+
+            "ibuTextSize",
+
+            String(textSize)
+
+        );
+
+    } catch (error) {
+
+        // Reading controls still work without storage.
+
+    }
+
+}
+
+$("decreaseText").addEventListener("click", () => {
+
+    textSize -= 10;
+
+    applyTextSize();
+
+});
+
+$("increaseText").addEventListener("click", () => {
+
+    textSize += 10;
+
+    applyTextSize();
+
+});
+
+$("resetText").addEventListener("click", () => {
+
+    textSize = 100;
+
+    applyTextSize();
+
+});
+
+/* ==========================================
+   SEARCH AND FILTER EVENTS
+   ========================================== */
+
+let searchTimer;
+
+$("searchInput").addEventListener("input", () => {
+
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(
+        updateSearch,
+        150
+    );
+
+});
+
+$("searchScope").addEventListener("change", () => {
+
+    updateFilterDisplay();
+
+    updateSearch();
+
+});
+
+$("matchType").addEventListener("change", () => {
+
+    updateFilterDisplay();
+
+    updateSearch();
+
+});
+
+$("moreFilters").addEventListener("click", () => {
+
+    const extraFilters = $("extraFilters");
+
+    extraFilters.hidden = !extraFilters.hidden;
+
+    $("moreFilters").textContent =
+        extraFilters.hidden
+            ? "More filters ＋"
+            : "Fewer filters −";
+
+    $("moreFilters").setAttribute(
+
+        "aria-expanded",
+
+        String(!extraFilters.hidden)
+
+    );
+
+});
+
+$("clearFilters").addEventListener(
+    "click",
+    clearAllFilters
+);
+
+$("resetSearch").addEventListener(
+    "click",
+    clearAllFilters
+);
+
+/* ==========================================
+   PAGINATION EVENTS
+   ========================================== */
+
+$("perPage").addEventListener("change", () => {
+
+    currentPage = 1;
+
+    displayResults();
+
+});
+
+$("previousPage").addEventListener("click", () => {
+
+    if (currentPage > 1) {
+
+        currentPage--;
+
+        displayResults();
+
+        window.scrollTo(0, 0);
+
+    }
+
+});
+
+$("nextPage").addEventListener("click", () => {
+
+    const pageSize = Number($("perPage").value);
+
+    if (currentPage * pageSize < filteredProjects.length) {
+
+        currentPage++;
+
+        displayResults();
+
+        window.scrollTo(0, 0);
+
+    }
+
+});
+
+/* ==========================================
+   INITIALIZE CATALOGUE
+   ========================================== */
+
+loadExcel();
+
+</script>
+
+</body>
+</html>
